@@ -129,7 +129,7 @@ function setLid(state) {
   if (state === "closed") { card.classList.add("closed"); $("lidValue").textContent = "Zavřeno"; }
   const last = [...events].reverse().find((e) => e.type === "lid_open" || e.type === "lid_closed");
   $("lidSince").textContent = last?.ts ? `od ${formatTime(last.ts)}` : "";
-  document.title = state === "open" ? "🚨 OTEVŘENO – SOS box" : "SOS box";
+  document.title = state === "open" ? "(!) OTEVŘENO – SOS box" : "SOS box";
 }
 
 function renderLog() {
@@ -210,7 +210,7 @@ function updateNotifyBtn() {
   const btn = $("notifyBtn");
   if (!("Notification" in window)) { btn.hidden = true; return; }
   if (Notification.permission === "granted") {
-    btn.textContent = "Upozornění zapnuta";
+    btn.querySelector("span").textContent = "Upozornění zapnuta";
     btn.disabled = true;
   }
 }
