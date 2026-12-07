@@ -24,12 +24,38 @@ function init() {
   $("pingBtn").addEventListener("click", () => client?.publish(topic("cmd"), "ping"));
   $("notifyBtn").addEventListener("click", enableNotifications);
   $("resetBtn").addEventListener("click", resetData);
+  initTheme();
   updateNotifyBtn();
   renderLog();
   connect();
 }
 
 const topic = (sub) => `sosbox/${DEVICE_ID}/${sub}`;
+
+// ---------------------------------------------------------------------------
+// Světlý / tmavý režim – volba se pamatuje, jinak se řídí systémem
+// ---------------------------------------------------------------------------
+const THEME_KEY = "sosbox.theme";
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const light = theme === "light";
+  $("themeBtn").setAttribute("aria-label", light ? "Přepnout na tmavý režim" : "Přepnout na světlý režim");
+  $("themeBtn").title = light ? "Tmavý režim" : "Světlý režim";
+  document.querySelector('meta[name="theme-color"]').content = light ? "#FFFFFF" : "#0F172A";
+}
+
+function initTheme() {
+  applyTheme(document.documentElement.dataset.theme || "dark");
+  $("themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? "light" : "dark");
+  });
+}
 
 // Smaže historii: krabička vyprázdní svou paměť a pošle novou (prázdnou)
 // historii; navíc rovnou přepíšeme uloženou historii na brokeru.
