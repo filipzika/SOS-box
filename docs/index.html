@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SOS box</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🆘</text></svg>">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
@@ -41,13 +41,14 @@
         <h2>Události</h2>
         <div class="actions">
           <button id="notifyBtn" type="button">Zapnout upozornění</button>
-          <button id="pingBtn" type="button">Obnovit</button>        </div>
+          <button id="pingBtn" type="button">Obnovit</button>
+          <button id="resetBtn" type="button" class="danger">Reset dat</button>        </div>
       </div>
       <ul id="log"></ul>
       <p class="meta" id="deviceMeta"></p>
     </section>
   </main>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

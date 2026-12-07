@@ -10,6 +10,7 @@
 //   base/event    {"type":"lid_open|lid_closed|red|green|boot","ts":..}
 //   base/history  [ ...posledních HISTORY_SIZE událostí... ] (retained)
 //   base/cmd      příkazy z webu: "ping" -> zařízení odpoví stavem
+//                                 "reset" -> smaže historii událostí
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -189,6 +190,11 @@ void onMqttMessage(char *topic, byte *payload, unsigned int len) {
 
   if (msg == "ping") {
     stateDirty = historyDirty = true;
+  } else if (msg == "reset") {
+    // smaže historii i neodeslané události, zapíše jen záznam o resetu
+    historyCount = historyHead = pendingCount = 0;
+    pushEvent("reset");
+    stateDirty = true;
   }
 }
 

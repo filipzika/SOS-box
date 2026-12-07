@@ -50,7 +50,7 @@ Piny jdou změnit v [`include/config.h`](include/config.h).
 | `state`   | `{"lid":"open\|closed","rssi":…,"ip":…}` (retained)     |
 | `event`   | `{"type":"lid_open\|lid_closed\|red\|green\|boot","ts":…}` |
 | `history` | posledních 25 událostí (retained)                       |
-| `cmd`     | `ping` → zařízení znovu pošle stav a historii           |
+| `cmd`     | `ping` → znovu pošle stav a historii, `reset` → smaže historii |
 
 Události vzniklé bez připojení se drží ve frontě a odešlou se po obnovení spojení.
 

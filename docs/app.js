@@ -12,6 +12,7 @@ const LABELS = {
   red:        "Stisknuto ČERVENÉ tlačítko",
   green:      "Stisknuto ZELENÉ tlačítko",
   boot:       "Krabička se zapnula",
+  reset:      "Data vymazána",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -22,12 +23,27 @@ let lidState = null;
 function init() {
   $("pingBtn").addEventListener("click", () => client?.publish(topic("cmd"), "ping"));
   $("notifyBtn").addEventListener("click", enableNotifications);
+  $("resetBtn").addEventListener("click", resetData);
   updateNotifyBtn();
   renderLog();
   connect();
 }
 
 const topic = (sub) => `sosbox/${DEVICE_ID}/${sub}`;
+
+// Smaže historii: krabička vyprázdní svou paměť a pošle novou (prázdnou)
+// historii; navíc rovnou přepíšeme uloženou historii na brokeru.
+function resetData() {
+  if (!client?.connected) {
+    alert("Nejsem připojený k brokeru, reset teď nejde.");
+    return;
+  }
+  if (!confirm("Opravdu smazat všechny události a počty stisků?")) return;
+  client.publish(topic("history"), "[]", { retain: true });
+  client.publish(topic("cmd"), "reset");
+  events = [];
+  renderLog();
+}
 
 // ---------------------------------------------------------------------------
 // MQTT

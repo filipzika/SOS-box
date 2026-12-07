@@ -101,3 +101,6 @@ button.ghost { color: var(--muted); }
 form { display: flex; gap: 8px; flex-wrap: wrap; }
 form input { flex: 1; min-width: 220px; }
 code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
+button.danger:hover { background: var(--red-bg); border-color: var(--red); }
+#log .t-reset .dot { background: var(--muted); }
