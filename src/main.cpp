@@ -14,6 +14,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <WiFiManager.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <time.h>
@@ -31,6 +32,7 @@ static const String T_CMD      = BASE_TOPIC + "/cmd";
 
 WiFiClientSecure net;
 PubSubClient mqtt(net);
+WiFiManager wm;
 
 // ---------------------------------------------------------------------------
 //  Debounce vstupu
@@ -193,11 +195,53 @@ void onMqttMessage(char *topic, byte *payload, unsigned int len) {
 // ---------------------------------------------------------------------------
 //  WiFi + MQTT připojení (neblokující)
 // ---------------------------------------------------------------------------
+// Drž červené + zelené tlačítko při startu 3 s -> smaže uloženou Wi-Fi.
+void checkWifiReset() {
+  uint32_t start = millis();
+  while (digitalRead(RED_PIN) == LOW && digitalRead(GREEN_PIN) == LOW) {
+    digitalWrite(LED_PIN, (millis() / 100) % 2);
+    if (millis() - start > 3000) {
+      Serial.println("[WiFi] Mažu uloženou Wi-Fi a restartuji...");
+      wm.resetSettings();
+      delay(500);
+      ESP.restart();
+    }
+    delay(10);
+  }
+  digitalWrite(LED_PIN, LOW);
+}
+
 void connectWifi() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.printf("[WiFi] Připojuji k %s ...\n", WIFI_SSID);
+
+  wm.setConfigPortalBlocking(false);              // krabička hlídá i během portálu
+  wm.setConfigPortalTimeout(WIFI_PORTAL_TIMEOUT_S);
+  wm.setConnectTimeout(20);
+  wm.setTitle("SOS box");
+  wm.setShowInfoUpdate(false);
+
+  Serial.println("[WiFi] Připojuji k uložené Wi-Fi ...");
+  if (wm.autoConnect(WIFI_AP_NAME, strlen(WIFI_AP_PASSWORD) ? WIFI_AP_PASSWORD : nullptr)) {
+    Serial.printf("[WiFi] Připojeno k %s, IP %s\n", WiFi.SSID().c_str(), WiFi.localIP().toString().c_str());
+  } else {
+    Serial.printf("[WiFi] Spuštěn konfigurační portál: připoj se k síti \"%s\" (http://192.168.4.1)\n", WIFI_AP_NAME);
+  }
+}
+
+// Když Wi-Fi dlouho nejede a portál neběží, restart (znovu nabídne portál).
+void maintainWifi() {
+  static uint32_t offlineSince = 0;
+  wm.process();
+  if (WiFi.status() == WL_CONNECTED || wm.getConfigPortalActive()) {
+    offlineSince = 0;
+    return;
+  }
+  if (!offlineSince) offlineSince = millis();
+  if (millis() - offlineSince > WIFI_RESTART_AFTER_MS) {
+    Serial.println("[WiFi] Dlouho bez spojení, restartuji...");
+    ESP.restart();
+  }
 }
 
 void maintainMqtt() {
@@ -253,6 +297,7 @@ void setup() {
   mqtt.setKeepAlive(30);
   mqtt.setCallback(onMqttMessage);
 
+  checkWifiReset();
   connectWifi();
 
   pushEvent("boot");
@@ -267,6 +312,7 @@ void loop() {
   if (red.update() && red.stable == LOW)     pushEvent("red");
   if (green.update() && green.stable == LOW) pushEvent("green");
 
+  maintainWifi();
   maintainMqtt();
   mqtt.loop();
   flushPending();

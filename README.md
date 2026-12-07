@@ -24,12 +24,23 @@ Piny jdou změnit v [`include/config.h`](include/config.h).
 ## Firmware (VS Code + PlatformIO)
 
 1. Otevři složku projektu ve VS Code s rozšířením **PlatformIO IDE**.
-2. Zkopíruj `include/secrets.example.h` → `include/secrets.h` a vyplň:
-   - `WIFI_SSID`, `WIFI_PASSWORD`
-   - `DEVICE_ID` – náhodný řetězec, slouží jako „heslo“ k topicu.
+2. Zkopíruj `include/secrets.example.h` → `include/secrets.h` a vyplň
+   `DEVICE_ID` – náhodný řetězec, slouží jako „heslo“ k topicu.
 3. **Upload** (šipka ve spodní liště) a pak **Serial Monitor** (115200 baud).
+   Pokud se objeví `Wrong boot mode` / `Connecting.....`, drž na desce tlačítko **BOOT**,
+   dokud nahrávání nezačne.
 
-`secrets.h` je v `.gitignore`, takže se Wi-Fi heslo ani ID na GitHub nedostanou.
+`secrets.h` je v `.gitignore`, takže se ID na GitHub nedostane.
+
+### Nastavení Wi-Fi (Wi-Fi Manager)
+
+1. Po prvním zapnutí ESP32 nezná žádnou Wi-Fi a vytvoří vlastní síť **`SOS-box-setup`**.
+2. Připoj se k ní telefonem – otevře se stránka (případně ručně `http://192.168.4.1`).
+3. **Configure WiFi** → vyber svou síť, zadej heslo, **Save**. ESP32 se připojí a údaje si pamatuje.
+
+- Když se po startu nepřipojí k uložené Wi-Fi, portál se otevře znovu (na 3 minuty).
+- Po 10 minutách bez Wi-Fi se ESP32 samo restartuje a zkusí to znovu.
+- **Smazání uložené Wi-Fi:** drž červené + zelené tlačítko a stiskni EN/RESET; tlačítka drž ještě 3 s (LED rychle bliká).
 
 ### MQTT topicy (`sosbox/<DEVICE_ID>/…`)
 
