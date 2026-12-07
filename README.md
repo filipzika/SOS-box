@@ -58,13 +58,15 @@ Události vzniklé bez připojení se drží ve frontě a odešlou se po obnoven
 
 Web je ve složce [`docs/`](docs/). V repozitáři: **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
 
-Po otevření stránky zadej svůj `DEVICE_ID` (uloží se v prohlížeči), nebo použij odkaz
-`https://<uživatel>.github.io/SOS-box/?id=<DEVICE_ID>`.
+Stav krabičky: **https://filipzika.github.io/SOS-box/**
+
+Web je napevno pro jednu krabičku – její ID je v konstantě `DEVICE_ID` v [`docs/app.js`](docs/app.js)
+a musí odpovídat `DEVICE_ID` v `include/secrets.h`.
 
 Tlačítkem **Zapnout upozornění** povolíš systémové notifikace a zvuk při otevření krabičky nebo stisku tlačítka.
 
 ## Bezpečnost
 
-Používá se veřejný broker HiveMQ – kdo zná `DEVICE_ID`, uvidí události (a může poslat `ping`).
-Zvol proto dlouhé náhodné ID. Pro skutečně soukromé nasazení stačí v `config.h` a `docs/app.js`
+Používá se veřejný broker HiveMQ a ID krabičky je ve veřejném kódu webu – kdo otevře web
+(nebo se podívá do repozitáře), uvidí události. Pro prototyp to stačí. Pro skutečně soukromé nasazení stačí v `config.h` a `docs/app.js`
 změnit broker na vlastní (např. HiveMQ Cloud free tier s uživatelským jménem a heslem).

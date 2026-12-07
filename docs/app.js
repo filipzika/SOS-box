@@ -3,7 +3,8 @@
 // "sosbox/<DEVICE_ID>/#", které publikuje ESP32.
 
 const BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
-const STORAGE_KEY = "sosbox.deviceId";
+// ID krabičky – musí odpovídat DEVICE_ID v include/secrets.h
+const DEVICE_ID = "sosbox-2005b136";
 
 const LABELS = {
   lid_open:   "Krabička OTEVŘENA",
@@ -15,45 +16,18 @@ const LABELS = {
 
 const $ = (id) => document.getElementById(id);
 let client = null;
-let deviceId = null;
 let events = [];            // [{type, ts, uptime}]
 let lidState = null;
 
-// ---------------------------------------------------------------------------
-// Device ID: ?id=... v URL > localStorage > formulář
-// ---------------------------------------------------------------------------
 function init() {
-  const fromUrl = new URLSearchParams(location.search).get("id");
-  if (fromUrl) localStorage.setItem(STORAGE_KEY, fromUrl.trim());
-  deviceId = localStorage.getItem(STORAGE_KEY);
-
-  $("setupForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = $("deviceIdInput").value.trim();
-    if (!v) return;
-    localStorage.setItem(STORAGE_KEY, v);
-    location.search = "";
-    location.reload();
-  });
-  $("changeIdBtn").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEY);
-    location.href = location.pathname;
-  });
   $("pingBtn").addEventListener("click", () => client?.publish(topic("cmd"), "ping"));
   $("notifyBtn").addEventListener("click", enableNotifications);
   updateNotifyBtn();
-
-  if (!deviceId) {
-    $("setup").hidden = false;
-    return;
-  }
-  $("dashboard").hidden = false;
-  $("logSection").hidden = false;
   renderLog();
   connect();
 }
 
-const topic = (sub) => `sosbox/${deviceId}/${sub}`;
+const topic = (sub) => `sosbox/${DEVICE_ID}/${sub}`;
 
 // ---------------------------------------------------------------------------
 // MQTT

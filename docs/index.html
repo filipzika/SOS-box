@@ -18,16 +18,7 @@
   </header>
 
   <main>
-    <section class="setup" id="setup" hidden>
-      <h2>Nastavení</h2>
-      <p>Zadej <strong>DEVICE_ID</strong> ze souboru <code>include/secrets.h</code>.</p>
-      <form id="setupForm">
-        <input id="deviceIdInput" placeholder="např. sosbox-1a2b3c4d" autocomplete="off" required>
-        <button type="submit">Uložit</button>
-      </form>
-    </section>
-
-    <section class="cards" id="dashboard" hidden>
+    <section class="cards" id="dashboard">
       <article class="card lid" id="lidCard">
         <div class="label">Víko krabičky</div>
         <div class="value" id="lidValue">—</div>
@@ -45,14 +36,12 @@
       </article>
     </section>
 
-    <section class="log" id="logSection" hidden>
+    <section class="log" id="logSection">
       <div class="log-head">
         <h2>Události</h2>
         <div class="actions">
           <button id="notifyBtn" type="button">Zapnout upozornění</button>
-          <button id="pingBtn" type="button">Obnovit</button>
-          <button id="changeIdBtn" type="button" class="ghost">Změnit ID</button>
-        </div>
+          <button id="pingBtn" type="button">Obnovit</button>        </div>
       </div>
       <ul id="log"></ul>
       <p class="meta" id="deviceMeta"></p>
