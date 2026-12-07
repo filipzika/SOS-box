@@ -70,3 +70,8 @@ Tlačítkem **Zapnout upozornění** povolíš systémové notifikace a zvuk př
 Používá se veřejný broker HiveMQ a ID krabičky je ve veřejném kódu webu – kdo otevře web
 (nebo se podívá do repozitáře), uvidí události. Pro prototyp to stačí. Pro skutečně soukromé nasazení stačí v `config.h` a `docs/app.js`
 změnit broker na vlastní (např. HiveMQ Cloud free tier s uživatelským jménem a heslem).
+
+## Licence
+
+Všechna práva vyhrazena – viz [LICENSE](LICENSE). Kód je veřejný jen pro nahlédnutí,
+bez souhlasu autora ho nelze používat, kopírovat ani upravovat.
