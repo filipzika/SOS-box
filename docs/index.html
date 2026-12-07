@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOS box</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🆘</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>SOS box</h1>
+    <div class="conn">
+      <span class="pill" id="brokerPill">Broker: —</span>
+      <span class="pill" id="devicePill">Krabička: —</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="setup" id="setup" hidden>
+      <h2>Nastavení</h2>
+      <p>Zadej <strong>DEVICE_ID</strong> ze souboru <code>include/secrets.h</code>.</p>
+      <form id="setupForm">
+        <input id="deviceIdInput" placeholder="např. sosbox-1a2b3c4d" autocomplete="off" required>
+        <button type="submit">Uložit</button>
+      </form>
+    </section>
+
+    <section class="cards" id="dashboard" hidden>
+      <article class="card lid" id="lidCard">
+        <div class="label">Víko krabičky</div>
+        <div class="value" id="lidValue">—</div>
+        <div class="sub" id="lidSince"></div>
+      </article>
+      <article class="card red">
+        <div class="label">Červené tlačítko</div>
+        <div class="value" id="redCount">0×</div>
+        <div class="sub" id="redLast">zatím nestisknuto</div>
+      </article>
+      <article class="card green">
+        <div class="label">Zelené tlačítko</div>
+        <div class="value" id="greenCount">0×</div>
+        <div class="sub" id="greenLast">zatím nestisknuto</div>
+      </article>
+    </section>
+
+    <section class="log" id="logSection" hidden>
+      <div class="log-head">
+        <h2>Události</h2>
+        <div class="actions">
+          <button id="notifyBtn" type="button">Zapnout upozornění</button>
+          <button id="pingBtn" type="button">Obnovit</button>
+          <button id="changeIdBtn" type="button" class="ghost">Změnit ID</button>
+        </div>
+      </div>
+      <ul id="log"></ul>
+      <p class="meta" id="deviceMeta"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
