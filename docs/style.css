@@ -191,6 +191,14 @@ main {
 }
 .card .sub { font-size: .875rem; color: var(--color-muted-foreground); min-height: 1.3em; }
 
+.card .room {
+  margin-top: var(--space-3); padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: .9375rem; color: var(--color-muted-foreground);
+}
+.card .room strong { font-family: var(--font-mono); font-weight: 600; color: var(--color-foreground); }
+.card.lid.open .room { border-top-color: var(--color-danger-border); }
+
 .card.red   { border-top-color: var(--color-destructive); }
 .card.red .card-head .icon   { color: var(--color-destructive); }
 .card.green { border-top-color: var(--color-accent); }
