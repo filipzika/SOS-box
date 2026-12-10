@@ -98,9 +98,14 @@ Preferences prefs;
 static bool redOn   = false;
 static bool greenOn = false;
 
-void toggleButton(bool &on, const char *key) {
+static uint32_t redToggledAt   = 0;
+static uint32_t greenToggledAt = 0;
+static uint32_t bothHeldSince  = 0;   // od kdy jsou držena obě tlačítka (0 = nejsou)
+
+void toggleButton(bool &on, const char *key, uint32_t &toggledAt) {
   on = !on;
   prefs.putBool(key, on);
+  toggledAt = millis();
   stateDirty = true;
 }
 
@@ -218,19 +223,32 @@ void onMqttMessage(char *topic, byte *payload, unsigned int len) {
 //  WiFi + MQTT připojení (neblokující)
 // ---------------------------------------------------------------------------
 // Drž červené + zelené tlačítko při startu 3 s -> smaže uloženou Wi-Fi.
+// Drž červené + zelené tlačítko WIFI_RESET_HOLD_MS (kdykoli, i při startu)
+// -> smaže uloženou Wi-Fi a restartuje (pak se otevře portál SOS-box-setup).
 void checkWifiReset() {
-  uint32_t start = millis();
-  while (digitalRead(RED_PIN) == LOW && digitalRead(GREEN_PIN) == LOW) {
-    digitalWrite(LED_PIN, (millis() / 100) % 2);
-    if (millis() - start > 3000) {
-      Serial.println("[WiFi] Mažu uloženou Wi-Fi a restartuji...");
-      wm.resetSettings();
-      delay(500);
-      ESP.restart();
-    }
-    delay(10);
+  if (red.stable != LOW || green.stable != LOW) {
+    bothHeldSince = 0;
+    return;
   }
-  digitalWrite(LED_PIN, LOW);
+  if (!bothHeldSince) bothHeldSince = millis();
+  if (millis() - bothHeldSince < WIFI_RESET_HOLD_MS) return;
+
+  // Stisky, kterými držení začalo, nemají přepnout stav tlačítek -> vrátit zpět.
+  uint32_t window = millis() - bothHeldSince + 1000;
+  if (redToggledAt && millis() - redToggledAt < window) {
+    redOn = !redOn;
+    prefs.putBool("red", redOn);
+  }
+  if (greenToggledAt && millis() - greenToggledAt < window) {
+    greenOn = !greenOn;
+    prefs.putBool("green", greenOn);
+  }
+
+  Serial.println("[WiFi] Obě tlačítka držena 3 s – mažu uloženou Wi-Fi a restartuji...");
+  if (mqtt.connected()) mqtt.publish(T_STATUS.c_str(), "offline", true);
+  wm.resetSettings();
+  delay(500);
+  ESP.restart();
 }
 
 void connectWifi() {
@@ -293,7 +311,8 @@ void maintainMqtt() {
 void updateLed() {
   bool online = mqtt.connected();
   bool on;
-  if (!online)          on = (millis() / 250) % 2;
+  if (bothHeldSince)    on = (millis() / 80) % 2;   // drží se obě tlačítka -> reset Wi-Fi
+  else if (!online)     on = (millis() / 250) % 2;
   else if (lidIsOpen()) on = true;
   else                  on = false;
   digitalWrite(LED_PIN, on);
@@ -323,7 +342,6 @@ void setup() {
   redOn   = prefs.getBool("red", false);
   greenOn = prefs.getBool("green", false);
 
-  checkWifiReset();
   connectWifi();
 
   pushEvent("boot");
@@ -339,12 +357,13 @@ void loop() {
   // každý stisk: záznam do logu + přepnutí stavu zmáčknuto/nezmáčknuto
   if (red.update() && red.stable == LOW) {
     pushEvent("red");
-    toggleButton(redOn, "red");
+    toggleButton(redOn, "red", redToggledAt);
   }
   if (green.update() && green.stable == LOW) {
     pushEvent("green");
-    toggleButton(greenOn, "green");
+    toggleButton(greenOn, "green", greenToggledAt);
   }
+  checkWifiReset();
 
   maintainWifi();
   maintainMqtt();

@@ -19,11 +19,12 @@
 //  Wi-Fi Manager – když ESP32 nezná Wi-Fi (nebo se nepřipojí), vytvoří
 //  vlastní síť WIFI_AP_NAME. Připoj se k ní telefonem, otevře se stránka
 //  s výběrem Wi-Fi. Reset uložené Wi-Fi: drž červené + zelené tlačítko
-//  při zapnutí (resetu) ESP32 aspoň 3 sekundy.
+//  kdykoli aspoň WIFI_RESET_HOLD_MS (LED při držení rychle bliká).
 // ---------------------------------------------------------------------------
 #define WIFI_AP_NAME          "SOS-box-setup"
 #define WIFI_AP_PASSWORD      ""        // prázdné = otevřená síť (min. 8 znaků jinak)
 #define WIFI_PORTAL_TIMEOUT_S 180       // jak dlouho portál běží, pak zkouší znovu
+#define WIFI_RESET_HOLD_MS    3000      // držení obou tlačítek pro reset Wi-Fi
 #define WIFI_RESTART_AFTER_MS (10UL * 60UL * 1000UL)  // restart po 10 min bez Wi-Fi
 
 #define BUTTON_DEBOUNCE_MS  50

@@ -40,7 +40,7 @@ Piny jdou změnit v [`include/config.h`](include/config.h).
 
 - Když se po startu nepřipojí k uložené Wi-Fi, portál se otevře znovu (na 3 minuty).
 - Po 10 minutách bez Wi-Fi se ESP32 samo restartuje a zkusí to znovu.
-- **Smazání uložené Wi-Fi:** drž červené + zelené tlačítko a stiskni EN/RESET; tlačítka drž ještě 3 s (LED rychle bliká).
+- **Smazání uložené Wi-Fi:** kdykoli drž červené + zelené tlačítko 3 s (LED rychle bliká). ESP32 smaže Wi-Fi, restartuje se a otevře síť `SOS-box-setup`. Stav tlačítek se tím nepřepne.
 
 ### MQTT topicy (`sosbox/<DEVICE_ID>/…`)
 
