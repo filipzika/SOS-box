@@ -20,6 +20,7 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <time.h>
+#include <Preferences.h>
 
 #include "config.h"
 #include "secrets.h"
@@ -91,6 +92,18 @@ static int   pendingCount = 0;
 static bool  historyDirty = false;
 static bool  stateDirty   = true;
 
+// Přepínací stav tlačítek: stisk -> "zmáčknuto", další stisk -> "nezmáčknuto".
+// Ukládá se do flash (NVS), takže vydrží i restart / výpadek napájení.
+Preferences prefs;
+static bool redOn   = false;
+static bool greenOn = false;
+
+void toggleButton(bool &on, const char *key) {
+  on = !on;
+  prefs.putBool(key, on);
+  stateDirty = true;
+}
+
 bool lidIsOpen() { return lid.stable == HIGH; }
 
 time_t nowEpoch() {
@@ -147,8 +160,8 @@ bool publishJson(const String &topic, JsonDocument &doc, bool retained) {
 bool publishState() {
   JsonDocument doc;
   doc["lid"] = lidIsOpen() ? "open" : "closed";
-  doc["red"] = red.stable == LOW ? "pressed" : "released";
-  doc["green"] = green.stable == LOW ? "pressed" : "released";
+  doc["red"] = redOn ? "pressed" : "released";
+  doc["green"] = greenOn ? "pressed" : "released";
   doc["ts"] = (long long)nowEpoch();
   doc["uptime"] = millis();
   doc["rssi"] = WiFi.RSSI();
@@ -306,6 +319,10 @@ void setup() {
   mqtt.setKeepAlive(30);
   mqtt.setCallback(onMqttMessage);
 
+  prefs.begin("sosbox", false);
+  redOn   = prefs.getBool("red", false);
+  greenOn = prefs.getBool("green", false);
+
   checkWifiReset();
   connectWifi();
 
@@ -319,13 +336,14 @@ void loop() {
     stateDirty = true;
   }
   // do logu jde jen stisk, stav (stisknuto/puštěno) se posílá v base/state
-  if (red.update()) {
-    if (red.stable == LOW) pushEvent("red");
-    stateDirty = true;
+  // každý stisk: záznam do logu + přepnutí stavu zmáčknuto/nezmáčknuto
+  if (red.update() && red.stable == LOW) {
+    pushEvent("red");
+    toggleButton(redOn, "red");
   }
-  if (green.update()) {
-    if (green.stable == LOW) pushEvent("green");
-    stateDirty = true;
+  if (green.update() && green.stable == LOW) {
+    pushEvent("green");
+    toggleButton(greenOn, "green");
   }
 
   maintainWifi();
