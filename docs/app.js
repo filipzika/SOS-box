@@ -19,6 +19,8 @@ const $ = (id) => document.getElementById(id);
 let client = null;
 let events = [];            // [{type, ts, uptime}]
 let lidState = null;
+let buttonStateFromDevice = false;  // novější firmware posílá stav tlačítek
+const releaseTimers = {};
 
 function init() {
   $("pingBtn").addEventListener("click", () => client?.publish(topic("cmd"), "ping"));
@@ -114,6 +116,14 @@ function onStatus(text) {
 
 function onState(s) {
   setLid(s.lid);
+  for (const color of ["red", "green"]) {
+    if (s[color]) {
+      buttonStateFromDevice = true;
+      setButton(color, s[color]);
+    } else if (!buttonStateFromDevice) {
+      setButton(color, "released");
+    }
+  }
   const parts = [];
   if (s.ip) parts.push(`IP ${s.ip}`);
   if (s.rssi) parts.push(`WiFi ${s.rssi} dBm`);
@@ -175,14 +185,21 @@ function renderLog() {
   }
 
   for (const color of ["red", "green"]) {
-    const presses = events.filter((e) => e.type === color);
-    $(color + "Count").textContent = presses.length + "×";
-    const last = presses.at(-1);
+    const last = events.filter((e) => e.type === color).at(-1);
     $(color + "Last").textContent = last
       ? "naposledy " + (last.ts ? formatTime(last.ts) : "—")
       : "zatím nestisknuto";
   }
   if (lidState) setLid(lidState);
+}
+
+// Stav tlačítka: "pressed" = zmáčknuto (zvýrazněno jako otevřené víko)
+function setButton(color, state) {
+  const card = $(color + "Card");
+  const pressed = state === "pressed";
+  card.classList.toggle("pressed", pressed);
+  card.classList.toggle("released", !pressed);
+  $(color + "Value").textContent = pressed ? "ZMÁČKNUTO" : "Nezmáčknuto";
 }
 
 function flash(id) {
@@ -197,8 +214,15 @@ function flash(id) {
 // ---------------------------------------------------------------------------
 function alertFor(e) {
   if (e.type === "lid_open") flash("lidCard");
-  if (e.type === "red") flash("redCount");
-  if (e.type === "green") flash("greenCount");
+  if (e.type === "red" || e.type === "green") {
+    flash(e.type + "Card");
+    // starší firmware neposílá stav tlačítek – ukážeme stisk aspoň na chvíli
+    if (!buttonStateFromDevice) {
+      setButton(e.type, "pressed");
+      clearTimeout(releaseTimers[e.type]);
+      releaseTimers[e.type] = setTimeout(() => setButton(e.type, "released"), 2000);
+    }
+  }
   if (!["lid_open", "red", "green"].includes(e.type)) return;
 
   beep(e.type === "green" ? 880 : 520, e.type === "lid_open" ? 3 : 1);

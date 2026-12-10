@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
@@ -89,20 +89,20 @@
         <div class="sub" id="lidSince"></div>
         <div class="room">Číslo učebny: <strong>S313</strong></div>
       </article>
-      <article class="card red">
+      <article class="card red" id="redCard" aria-live="polite">
         <div class="card-head">
           <svg class="icon" aria-hidden="true"><use href="#i-circle"/></svg>
           <span class="label">Červené tlačítko</span>
         </div>
-        <div class="value" id="redCount">0×</div>
+        <div class="value" id="redValue">—</div>
         <div class="sub" id="redLast">zatím nestisknuto</div>
       </article>
-      <article class="card green">
+      <article class="card green" id="greenCard" aria-live="polite">
         <div class="card-head">
           <svg class="icon" aria-hidden="true"><use href="#i-circle"/></svg>
           <span class="label">Zelené tlačítko</span>
         </div>
-        <div class="value" id="greenCount">0×</div>
+        <div class="value" id="greenValue">—</div>
         <div class="sub" id="greenLast">zatím nestisknuto</div>
       </article>
     </section>
@@ -133,6 +133,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

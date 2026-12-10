@@ -47,7 +47,7 @@ Piny jdou změnit v [`include/config.h`](include/config.h).
 | Topic     | Obsah                                                   |
 |-----------|---------------------------------------------------------|
 | `status`  | `online` / `offline` (retained, LWT)                    |
-| `state`   | `{"lid":"open\|closed","rssi":…,"ip":…}` (retained)     |
+| `state`   | `{"lid":"open\|closed","red":"pressed\|released","green":…,"rssi":…}` (retained) |
 | `event`   | `{"type":"lid_open\|lid_closed\|red\|green\|boot","ts":…}` |
 | `history` | posledních 25 událostí (retained)                       |
 | `cmd`     | `ping` → znovu pošle stav a historii, `reset` → smaže historii |

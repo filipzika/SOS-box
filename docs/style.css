@@ -204,6 +204,20 @@ main {
 .card.green { border-top-color: var(--color-accent); }
 .card.green .card-head .icon { color: var(--color-accent); }
 
+.card.released .value { color: var(--color-muted-foreground); }
+.card.red.pressed {
+  border-color: var(--color-destructive);
+  background: var(--color-destructive-soft);
+  animation: alarm 1.4s ease-in-out infinite;
+}
+.card.red.pressed .value { color: var(--color-destructive); text-shadow: var(--alarm-glow); }
+.card.green.pressed {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.card.green.pressed .value { color: var(--color-accent); }
+.card.pressed .card-head { color: var(--color-foreground); }
+
 .card.lid.closed { border-top-color: var(--color-accent); }
 .card.lid.closed .value { color: var(--color-accent); }
 .card.lid.open {

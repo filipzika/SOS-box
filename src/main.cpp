@@ -6,7 +6,8 @@
 //
 // MQTT topicy (base = "sosbox/<DEVICE_ID>"):
 //   base/status   "online" / "offline"            (retained, LWT)
-//   base/state    {"lid":"open|closed","ts":..}    (retained – aktuální stav)
+//   base/state    {"lid":"open|closed","red":"pressed|released",
+//                  "green":"pressed|released","ts":..}  (retained – aktuální stav)
 //   base/event    {"type":"lid_open|lid_closed|red|green|boot","ts":..}
 //   base/history  [ ...posledních HISTORY_SIZE událostí... ] (retained)
 //   base/cmd      příkazy z webu: "ping" -> zařízení odpoví stavem
@@ -146,6 +147,8 @@ bool publishJson(const String &topic, JsonDocument &doc, bool retained) {
 bool publishState() {
   JsonDocument doc;
   doc["lid"] = lidIsOpen() ? "open" : "closed";
+  doc["red"] = red.stable == LOW ? "pressed" : "released";
+  doc["green"] = green.stable == LOW ? "pressed" : "released";
   doc["ts"] = (long long)nowEpoch();
   doc["uptime"] = millis();
   doc["rssi"] = WiFi.RSSI();
@@ -315,8 +318,15 @@ void loop() {
     pushEvent(lidIsOpen() ? "lid_open" : "lid_closed");
     stateDirty = true;
   }
-  if (red.update() && red.stable == LOW)     pushEvent("red");
-  if (green.update() && green.stable == LOW) pushEvent("green");
+  // do logu jde jen stisk, stav (stisknuto/puštěno) se posílá v base/state
+  if (red.update()) {
+    if (red.stable == LOW) pushEvent("red");
+    stateDirty = true;
+  }
+  if (green.update()) {
+    if (green.stable == LOW) pushEvent("green");
+    stateDirty = true;
+  }
 
   maintainWifi();
   maintainMqtt();
